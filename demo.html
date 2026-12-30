@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP BB 机 · 双机同步演示</title>
+<style>
+*{box-sizing:border-box}body{background:#edf1ec;color:#18332f;font:16px/1.6 "Microsoft YaHei",sans-serif;margin:5vh auto;padding:0 14px;max-width:830px}
+h1{font-size:28px;margin:8px 0}small{letter-spacing:2px;color:#35655a}section,nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}section{justify-content:space-between;margin:26px 0}
+article{background:#18332f;border-radius:22px;padding:18px;color:white;max-width:100%}
+.screen{width:320px;max-width:100%;height:240px;background:#d4f0bc;color:#143a2a;margin:12px 0 16px;display:grid;grid-template-rows:28px 176px 36px;overflow:hidden}
+header,footer{background:#b0d79c;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:13px}
+main{padding:14px}b{font-size:26px;display:block;margin:6px 0}em{font-style:normal;color:#92431a;font-weight:bold}
+button{border:none;border-radius:8px;background:#196758;color:white;padding:10px 14px;cursor:pointer;font:inherit;font-size:14px}
+article button{background:#35564e}article button:last-child{background:#f6c36f;color:#18332f}button:disabled{opacity:.45;cursor:default}
+output{display:block;background:white;padding:14px;border-left:4px solid #196758;margin-top:18px}p{font-size:14px}
+</style>
+<small>ESP32-S3　 /　 320 × 240</small>
+<h1>两台 BB 机，一份待办</h1>
+<p>本地模拟可回写模式，时钟固定在 15:00。试试让 B 机断网，在 A 机完成事务，再让 B 机联网。也可以在离线机上完成，观察重连后另一台的变化。</p>
+<nav><button onclick="poll()">模拟下一轮同步</button><button onclick="resetDemo()">重置演示</button><strong id="server"></strong></nav>
+<section id="devices"></section><output id="log" aria-live="polite"></output>
+<p>演示用点击代替长按，用文字表示响铃。联网设备在下一轮同步时获取其他设备的操作。此页不连接真实服务器。</p>
+<script>
+let done, units
+function resetDemo(){
+ done=false
+ units=['A · 桌面机','B · 床头机'].map(name=>({name,online:true,closed:false,pending:false,mute:false}))
+ draw('两台设备均已收到「项目例会」，现在到点提醒。')
+}
+function sync(d){
+ if(!d.online)return
+ if(d.pending)done=true
+ d.closed=done
+ d.pending=false
+}
+function poll(){
+ units.forEach(sync)
+ draw('联网设备已读取最新状态，离线设备继续使用缓存。')
+}
+function act(i,key){
+ let d=units[i],msg
+ if(key==='wifi'){
+ d.online=!d.online
+ sync(d)
+ msg=d.online?'已重连，已核对服务端状态并处理待上传操作。':'已离线，仅使用本地缓存。'
+ }else if(key==='mute'){
+ d.mute=true
+ msg='已本机静音，其他设备不受影响。'
+ }else{
+ d.pending=true
+ sync(d)
+ msg=d.online?'服务端已完成，其他在线设备将在下一轮更新。':'已本机静音，完成操作等待上传。'
+ }
+ draw(d.name+'　'+msg)
+}
+function draw(msg){
+ document.getElementById('server').textContent='消息源　'+(done?'已完成 · v43':'待办 · v42')
+ document.getElementById('log').textContent=msg
+ document.getElementById('devices').innerHTML=units.map((d,i)=>{
+ const state=d.closed?'已完成':d.pending?'待上传':d.mute?'本机静音':'正在响铃'
+ const btn=(k,t,off)=>'<button onclick="act('+i+',&quot;'+k+'&quot;)" '+(off?'disabled':'')+'>'+t+'</button>'
+ return '<article>'+d.name+'<div class="screen"><header>15:00<span>'+(d.online?'在线':'离线 · 缓存')+'　v'+(d.closed?43:42)+'</span></header><main><em>'+state+'</em><b>'+(d.closed?'暂无待办':'项目例会')+'</b>'+(d.closed?'本次事务已完成':'带上样机，去二楼会议室<br>紧急 · 15:00 到期')+'</main><footer>'+(d.closed?'0 / 0':d.pending?'等待联网':'1 / 1　　短按静音 · 长按完成')+'</footer></div><nav>'+btn('wifi',d.online?'断开网络':'恢复联网')+btn('mute','本机静音',d.closed||d.pending||d.mute)+btn('finish','全局完成',d.closed||d.pending)+'</nav></article>'
+ }).join('')
+}
+resetDemo()
+</script></html>

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "feed_id": "personal",
+  "revision": 42,
+  "items": [
+    {
+      "id": "parcel-20261230",
+      "version": 1,
+      "title": "取快递",
+      "body": "下班前到一楼前台领取包裹",
+      "due_at": "2026-12-30T09:30:00Z",
+      "expires_at": "2026-12-30T12:00:00Z",
+      "priority": 1,
+      "status": "open"
+    },
+    {
+      "id": "meeting-20261230",
+      "version": 2,
+      "title": "项目例会",
+      "body": "带上样机，去二楼会议室",
+      "due_at": "2026-12-30T07:00:00Z",
+      "expires_at": "2026-12-30T08:00:00Z",
+      "priority": 2,
+      "status": "open"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+data/
+.env
+*.key
+*.sqlite*
+*.zip
+*.tar.gz

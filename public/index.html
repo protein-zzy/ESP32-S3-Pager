@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>信铃 · ESP BB 机</title><link rel="stylesheet" href="/style.css">
+<header><strong>◉　信铃 <small> / ESP BB</small></strong><span id="connection">未连接</span></header>
+<main>
+<form id="login"><h1>打开提醒中心</h1><p>请输入服务器 data/admin.key 中的管理员密钥。</p><input type="password" id="secret" placeholder="管理员密钥" required><button class="primary">连接服务器</button></form>
+<div id="panel" hidden>
+<nav><button data-tab="tasks">事务</button><button data-tab="devices">设备</button><button id="logout">退出</button></nav>
+<section id="tasks">
+<div class="line"><h1>事务列表</h1><button id="add" class="primary">＋ 新建事务</button></div>
+<div class="line"><input id="search" placeholder="搜索标题或正文"><select id="filter"><option value="">全部状态</option><option value="open">待办</option><option value="done">完成</option><option value="cancelled">取消</option><option value="expired">已过期</option></select></div>
+<div id="list"></div></section>
+<section hidden id="devices"><h1>连接设备</h1><p id="url"></p>
+<form id="pair"><input id="name" placeholder="名称，如桌面机" required maxlength="32"><button class="primary">签发密钥</button></form>
+<div id="issued" hidden>仅显示一次，请立即保存<input id="token" readonly><button id="hide">收起</button></div>
+<div id="clients"></div></section>
+
+</div></main>
+<dialog id="editor"><form id="edit"><h2 id="caption"></h2>
+<label>标题<input required id="title" maxlength="48"></label><label>正文<textarea id="body" rows="3"></textarea></label>
+<label>提醒时间（浏览器本地时间）<input type="datetime-local" step="1" id="due_at" required></label>
+<label>截止时间<input type="datetime-local" step="1" id="expires_at" required></label>
+<div class="line"><select id="priority"><option value="1">普通</option><option value="2">紧急</option></select><select id="status"><option value="open">待办</option><option value="done">完成</option><option value="cancelled">取消</option></select></div>
+<div class="line"><button type="button" id="close">返回</button><button class="primary">保存事务</button></div></form></dialog>
+<div id="alert" popover="manual"></div><script src="/app.js"></script></html>

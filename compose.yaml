@@ -1,0 +1,13 @@
+services:
+  bb:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - bb_data:/data
+    ports:
+      - "${LAN_IP:-127.0.0.1}:${BB_PORT:-8787}:8787"
+volumes:
+  bb_data:
